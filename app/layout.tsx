@@ -27,6 +27,7 @@ const lato = Lato({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://lasrecetasdemagda.netlify.app"),
   title: "Las Recetas de Magda",
   description: "Descubre mis recetas más dulces y los secretos mejor guardados para hornear con amor.",
   verification: {
