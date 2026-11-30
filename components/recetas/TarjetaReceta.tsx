@@ -27,8 +27,13 @@ export default function TarjetaReceta({ receta }: { receta: any }) {
             </span>
           )}
           {receta?.metodos_preparacion && receta.metodos_preparacion.map((metodo: string, idx: number) => (
-            <span key={idx} className="bg-secondary/10 text-secondary text-[10px] font-bold uppercase tracking-wider py-1 px-3 rounded-full border border-secondary/20">
+            <span key={`met-${idx}`} className="bg-secondary/10 text-secondary text-[10px] font-bold uppercase tracking-wider py-1 px-3 rounded-full border border-secondary/20">
               {metodo}
+            </span>
+          ))}
+          {receta?.ocasiones && receta.ocasiones.map((ocasion: string, idx: number) => (
+            <span key={`oca-${idx}`} className="bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-wider py-1 px-3 rounded-full border border-primary/20">
+              {ocasion}
             </span>
           ))}
         </div>
@@ -41,9 +46,6 @@ export default function TarjetaReceta({ receta }: { receta: any }) {
         <h3 className="text-xl font-bold text-primary mb-2" style={{ fontFamily: 'Playfair Display, serif' }}>
           {receta?.titulo}
         </h3>
-        {/* <p className="text-muted-foreground text-sm flex-grow line-clamp-2 mb-4">
-          Preparación en {receta?.tiempo} - Dificultad: {receta?.dificultad}
-        </p> */}
         
         <div className="mt-auto pt-4 border-t border-border/40 flex justify-between items-center text-xs text-muted-foreground font-medium">
           <div className="flex items-center gap-1.5">

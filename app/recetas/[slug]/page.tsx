@@ -83,6 +83,7 @@ export default async function PaginaRecetaIndividual({ params }: { params: Promi
     totalTime: convertirTiempoISO(recetaReal.tiempo),
     keywords: [
       recetaReal.categoria,
+      ...(recetaReal.ocasiones || []),
       ...(recetaReal.metodos_preparacion || []),
       'receta casera',
     ].filter(Boolean).join(', '),
