@@ -14,6 +14,7 @@ export const OPCIONES_METODO = [
   'Sin horno',
   'Freidora de aire',
   'Microondas',
+  'Máquina de cakepops',
   'Navidad',
 ];
 
