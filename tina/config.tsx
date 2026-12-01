@@ -114,6 +114,7 @@ export default defineConfig({
               { value: "Horno", label: "Horno" },
               { value: "Sin horno", label: "Sin horno" },
               { value: "Freidora de aire", label: "Freidora de aire" },
+              { value: "Máquina de Cakepops", label: "Máquina de Cakepops" },
               { value: "Microondas", label: "Microondas" }
             ],
           },
