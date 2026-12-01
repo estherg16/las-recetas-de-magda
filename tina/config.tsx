@@ -114,19 +114,7 @@ export default defineConfig({
               { value: "Horno", label: "Horno" },
               { value: "Sin horno", label: "Sin horno" },
               { value: "Freidora de aire", label: "Freidora de aire" },
-              { value: "Microondas", label: "Microondas" },
-              { value: "Máquina de Cake Pops", label: "Máquina de Cake Pops" },
-            ],
-          },
-          {
-            type: "string",
-            name: "ocasiones",
-            label: "Ocasión o temática",
-            list: true,
-            options: [
-              { value: "Infantil", label: "Infantil" },
-              { value: "Navidad", label: "Navidad" },
-              { value: "Halloween", label: "Halloween" },
+              { value: "Microondas", label: "Microondas" }
             ],
           },
           {
