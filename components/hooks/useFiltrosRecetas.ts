@@ -14,8 +14,8 @@ export const OPCIONES_METODO = [
   'Sin horno',
   'Freidora de aire',
   'Microondas',
-  'Máquina de cakepops',
   'Navidad',
+  'Halloween',
 ];
 
 export const OPCIONES_ORDEN = [
@@ -29,6 +29,7 @@ export interface EstadoFiltros {
   dificultadesActivas: string[];
   aniosActivos: string[];
   metodosActivos: string[];
+  ocasionesActivas: string[];
   ordenActivo: string;
   paginaActual: number;
 }
@@ -39,6 +40,7 @@ const FILTROS_INICIALES: EstadoFiltros = {
   dificultadesActivas: [],
   aniosActivos: [],
   metodosActivos: [],
+  ocasionesActivas: [],
   ordenActivo: 'Recientes',
   paginaActual: 1,
 };
@@ -47,7 +49,8 @@ type CampoArrayFiltro =
   | 'categoriasActivas'
   | 'dificultadesActivas'
   | 'aniosActivos'
-  | 'metodosActivos';
+  | 'metodosActivos'
+  | 'ocasionesActivas';
 
 const normalizarTexto = (texto?: string) => {
   if (!texto) return '';
@@ -85,6 +88,7 @@ export function useFiltrosRecetas(recetas: any[]) {
           dificultadesActivas: Array.isArray(parsed.dificultadesActivas) ? parsed.dificultadesActivas : [],
           aniosActivos: Array.isArray(parsed.aniosActivos) ? parsed.aniosActivos : [],
           metodosActivos: Array.isArray(parsed.metodosActivos) ? parsed.metodosActivos : [],
+          ocasionesActivas: Array.isArray(parsed.ocasionesActivas) ? parsed.ocasionesActivas : [],
         }));
       } catch (e) {
         console.error('Error leyendo filtros guardados', e);
@@ -142,11 +146,13 @@ export function useFiltrosRecetas(recetas: any[]) {
     conteoDificultades,
     conteoAnios,
     conteoMetodos,
+    conteoOcasiones,
   } = useMemo(() => {
     const cCats: Record<string, number> = {};
     const cDifs: Record<string, number> = {};
     const cAnios: Record<string, number> = {};
     const cMets: Record<string, number> = {};
+    const cOcas: Record<string, number> = {};
 
     recetas.forEach((r) => {
       if (r.categoria) {
@@ -164,6 +170,11 @@ export function useFiltrosRecetas(recetas: any[]) {
           cMets[m] = (cMets[m] || 0) + 1;
         });
       }
+      if (Array.isArray(r.ocasiones)) {
+        r.ocasiones.forEach((o: string) => {
+          cOcas[o] = (cOcas[o] || 0) + 1;
+        });
+      }
     });
 
     return {
@@ -173,6 +184,7 @@ export function useFiltrosRecetas(recetas: any[]) {
       conteoDificultades: cDifs,
       conteoAnios: cAnios,
       conteoMetodos: cMets,
+      conteoOcasiones: cOcas,
     };
   }, [recetas]);
 
@@ -186,7 +198,8 @@ export function useFiltrosRecetas(recetas: any[]) {
           busqueda === '' ||
           normalizarTexto(receta.titulo).includes(busqueda) ||
           normalizarTexto(receta.categoria).includes(busqueda) ||
-          receta.metodos_preparacion?.some((m: string) => normalizarTexto(m).includes(busqueda));
+          receta.metodos_preparacion?.some((m: string) => normalizarTexto(m).includes(busqueda)) ||
+          receta.ocasiones?.some((o: string) => normalizarTexto(o).includes(busqueda));
 
         const coincideCategoria =
           filtros.categoriasActivas.length === 0 ||
@@ -204,12 +217,17 @@ export function useFiltrosRecetas(recetas: any[]) {
           filtros.metodosActivos.length === 0 ||
           receta.metodos_preparacion?.some((m: string) => filtros.metodosActivos.includes(m));
 
+        const coincideOcasion =
+          filtros.ocasionesActivas.length === 0 ||
+          receta.ocasiones?.some((o: string) => filtros.ocasionesActivas.includes(o));
+
         return (
           coincideBusqueda &&
           coincideCategoria &&
           coincideDificultad &&
           coincideAnio &&
-          coincideMetodo
+          coincideMetodo &&
+          coincideOcasion
         );
       })
       .sort((a, b) => {
@@ -248,6 +266,7 @@ export function useFiltrosRecetas(recetas: any[]) {
     conteoDificultades,
     conteoAnios,
     conteoMetodos,
+    conteoOcasiones,
     recetasFiltradas,
     recetasPaginadas,
     totalPaginas,

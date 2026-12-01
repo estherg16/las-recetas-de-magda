@@ -3,22 +3,13 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import TarjetaReceta from './TarjetaReceta';
-import {
-  Search,
-  RefreshCw,
-  ChevronLeft,
-  ChevronRight,
-  ChevronDown,
-  Filter,
-  X,
-  SlidersHorizontal,
-  Check,
-} from 'lucide-react';
+import { Search, RefreshCw, ChevronLeft, ChevronRight, ChevronDown, Filter, X, SlidersHorizontal, Check,} from 'lucide-react';
 import SelectorPersonalizado from '../ui/SelectorPersonalizado';
 import {
   useFiltrosRecetas,
   OPCIONES_DIFICULTAD,
   OPCIONES_METODO,
+  OPCIONES_OCASION,
   OPCIONES_ORDEN,
 } from '../hooks/useFiltrosRecetas';
 
@@ -142,6 +133,7 @@ export default function GaleriaRecetas({ recetas }: { recetas: any[] }) {
     conteoDificultades,
     conteoAnios,
     conteoMetodos,
+    conteoOcasiones,
     recetasFiltradas,
     recetasPaginadas,
     totalPaginas,
@@ -165,7 +157,8 @@ export default function GaleriaRecetas({ recetas }: { recetas: any[] }) {
     filtros.categoriasActivas.length +
     filtros.dificultadesActivas.length +
     filtros.aniosActivos.length +
-    filtros.metodosActivos.length;
+    filtros.metodosActivos.length +
+    filtros.ocasionesActivas.length;
 
   const contenidoFiltros = (esMovil = false) => (
     <div className="flex flex-col gap-5">
@@ -208,6 +201,15 @@ export default function GaleriaRecetas({ recetas }: { recetas: any[] }) {
         onToggle={(val) => toggleFiltroMultiple('categoriasActivas', val)}
         abiertoPorDefecto={true}
         limiteInicial={6}
+      />
+
+      <SeccionFiltroCheckbox
+        titulo="Ocasión"
+        opciones={OPCIONES_OCASION}
+        seleccionados={filtros.ocasionesActivas}
+        conteos={conteoOcasiones}
+        onToggle={(val) => toggleFiltroMultiple('ocasionesActivas', val)}
+        abiertoPorDefecto={true}
       />
 
       <SeccionFiltroCheckbox
@@ -371,6 +373,15 @@ export default function GaleriaRecetas({ recetas }: { recetas: any[] }) {
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20 hover:bg-primary hover:text-primary-foreground transition-colors"
                 >
                   {cat} <X size={13} />
+                </button>
+              ))}
+              {filtros.ocasionesActivas.map((oca) => (
+                <button
+                  key={`oca-${oca}`}
+                  onClick={() => toggleFiltroMultiple('ocasionesActivas', oca)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-secondary/20 text-primary border border-secondary/40 hover:bg-secondary hover:text-white transition-colors"
+                >
+                  {oca} <X size={13} />
                 </button>
               ))}
               {filtros.metodosActivos.map((met) => (

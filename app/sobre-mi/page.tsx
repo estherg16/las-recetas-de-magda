@@ -1,5 +1,11 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Heart } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'Sobre mí | Las Recetas de Magda',
+  alternates: { canonical: '/sobre-mi' },
+};
 
 export default function SobreMi() {
   return (

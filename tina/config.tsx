@@ -8,7 +8,6 @@ const branch =
 
 export default defineConfig({
   branch,
-  // Estos IDs los rellenaremos cuando vayamos a subir la web a Netlify
   clientId: process.env.NEXT_PUBLIC_TINA_CLIENT_ID,
   token: process.env.TINA_TOKEN,
   build: {
@@ -17,7 +16,7 @@ export default defineConfig({
   },
   media: {
     tina: {
-      mediaRoot: "images", // Guarda las fotos directamente en public/images
+      mediaRoot: "images",
       publicFolder: "public",
     },
   },
@@ -29,7 +28,6 @@ export default defineConfig({
     indexBatchSize: 100,
     maxSearchIndexFieldLength: 100,
   },
-  // Aquí definimos la estructura de la base de datos
   schema: {
     collections: [
       {
@@ -39,15 +37,15 @@ export default defineConfig({
         format: "mdx",
         ui: {
           filename: {
-            readonly: true, // Bloquea la edición manual para forzar esta regla
+            readonly: true,
             slugify: (valores) => {
               if (valores?.titulo) {
                 return valores.titulo
-                  .toLowerCase() // 1. Pasamos todo a minúsculas
-                  .normalize("NFD") // 2. Separamos las letras de sus tildes
-                  .replace(/[\u0300-\u036f]/g, "") // 3. Eliminamos los acentos sueltos
-                  .replace(/[^a-z0-9]+/g, "-") // 4. Cambiar espacios por guiones
-                  .replace(/(^-|-$)+/g, ""); // 5. Quitar guiones sobrantes a los lados
+                  .toLowerCase()
+                  .normalize("NFD")
+                  .replace(/[\u0300-\u036f]/g, "")
+                  .replace(/[^a-z0-9]+/g, "-")
+                  .replace(/(^-|-$)+/g, "");
               }
               return "nueva-receta";
             },
@@ -85,17 +83,16 @@ export default defineConfig({
             name: "categoria",
             label: "Categoría principal",
             options: [
-              { value: "Aperitivos y Canapés", label: "Aperitivos y Canapés" }, 
-              { value: "Arroces y Pastas", label: "Arroces y Pastas" }, 
+              { value: "Aperitivos y Canapés", label: "Aperitivos y Canapés" },
+              { value: "Arroces y Pastas", label: "Arroces y Pastas" },
               { value: "Bizcochos", label: "Bizcochos" },
               { value: "Carnes y Pescados", label: "Carnes y Pescados" },
               { value: "Galletas", label: "Galletas" },
               { value: "Helados y sorbetes", label: "Helados y sorbetes" },
               { value: "Magdalenas y Bollería", label: "Magdalenas y Bollería" },
               { value: "Masas y Básicos", label: "Masas y Básicos" },
-              { value: "Platos Salados", label: "Platos Salados" }, 
-              { value: "Postres de Cuchara", label: "Postres de Cuchara" }, 
-              { value: "Recetas Infantiles", label: "Recetas Infantiles" },
+              { value: "Platos Salados", label: "Platos Salados" },
+              { value: "Postres de Cuchara", label: "Postres de Cuchara" },
               { value: "Salsas", label: "Salsas" },
               { value: "Tartas y Pasteles", label: "Tartas y Pasteles" },
               { value: "Verduras y Legumbres", label: "Verduras y Legumbres" },
@@ -118,8 +115,18 @@ export default defineConfig({
               { value: "Sin horno", label: "Sin horno" },
               { value: "Freidora de aire", label: "Freidora de aire" },
               { value: "Microondas", label: "Microondas" },
-              { value: "Máquina de cakepops", label: "Máquina de cakepops" },
-              { value: "Navidad", label: "Navidad" }
+              { value: "Máquina de Cake Pops", label: "Máquina de Cake Pops" },
+            ],
+          },
+          {
+            type: "string",
+            name: "ocasiones",
+            label: "Ocasión o temática",
+            list: true,
+            options: [
+              { value: "Infantil", label: "Infantil" },
+              { value: "Navidad", label: "Navidad" },
+              { value: "Halloween", label: "Halloween" },
             ],
           },
           {
@@ -139,7 +146,7 @@ export default defineConfig({
             type: "rich-text",
             name: "pasos",
             label: "Elaboración Tradicional",
-            isBody: true, 
+            isBody: true,
           },
           {
             type: "rich-text",
@@ -147,10 +154,10 @@ export default defineConfig({
             label: "Elaboración con Thermomix",
           },
           {
-          type: "string",
-          name: "url_inspiracion",
-          label: "URL de inspiración (Opcional)",
-          list: true,
+            type: "string",
+            name: "url_inspiracion",
+            label: "URL de inspiración (Opcional)",
+            list: true,
           },
         ],
       },

@@ -35,13 +35,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const urlBase = 'https://lasrecetasdemagda.netlify.app';
   const imagenUrl = receta.imagen
     ? (receta.imagen.startsWith('http') ? receta.imagen : `${urlBase}${receta.imagen}`)
-    : `${urlBase}/images/logo-transparente.jpg`;
+    : `${urlBase}/images/logo-transparente.png`;
 
   const descripcionSeo = `Aprende a preparar ${receta.titulo} (${receta.categoria || 'Receta casera'}) en ${receta.tiempo || 'poco tiempo'}. Dificultad: ${receta.dificultad || 'Fácil'}.`;
 
   return {
     title: `${receta.titulo} | Las Recetas de Magda`,
     description: descripcionSeo,
+    alternates: { canonical: `/recetas/${slug}` },
     openGraph: {
       title: receta.titulo,
       description: descripcionSeo,
@@ -82,6 +83,7 @@ export default async function PaginaRecetaIndividual({ params }: { params: Promi
     totalTime: convertirTiempoISO(recetaReal.tiempo),
     keywords: [
       recetaReal.categoria,
+      ...(recetaReal.ocasiones || []),
       ...(recetaReal.metodos_preparacion || []),
       'receta casera',
     ].filter(Boolean).join(', '),
