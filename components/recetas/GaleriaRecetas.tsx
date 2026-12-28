@@ -3,7 +3,17 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import TarjetaReceta from './TarjetaReceta';
-import { Search, RefreshCw, ChevronLeft, ChevronRight, ChevronDown, Filter, X, SlidersHorizontal, Check,} from 'lucide-react';
+import {
+  Search,
+  RefreshCw,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  Filter,
+  X,
+  SlidersHorizontal,
+  Check,
+} from 'lucide-react';
 import SelectorPersonalizado from '../ui/SelectorPersonalizado';
 import {
   useFiltrosRecetas,
@@ -125,6 +135,7 @@ export default function GaleriaRecetas({ recetas }: { recetas: any[] }) {
     filtros,
     toggleFiltroMultiple,
     actualizarFiltroSimple,
+    toggleBuscarEnContenido,
     limpiarFiltros,
     cambiarPagina,
     categorias,
@@ -276,7 +287,7 @@ export default function GaleriaRecetas({ recetas }: { recetas: any[] }) {
       </div>
 
       {/* BARRA DE BÚSQUEDA */}
-      <div className="relative w-full max-w-2xl mb-8">
+      <div className="relative w-full max-w-2xl mb-3">
         <input
           type="text"
           placeholder="Buscar receta..."
@@ -289,6 +300,26 @@ export default function GaleriaRecetas({ recetas }: { recetas: any[] }) {
           Buscar
         </button>
       </div>
+
+      {/* CHECK: BUSCAR EN INGREDIENTES Y TEXTO */}
+      <label className="flex items-center gap-2 cursor-pointer select-none text-sm text-muted-foreground hover:text-primary transition-colors mb-8">
+        <input
+          type="checkbox"
+          checked={filtros.buscarEnContenido}
+          onChange={toggleBuscarEnContenido}
+          className="sr-only"
+        />
+        <span
+          className={`w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors ${
+            filtros.buscarEnContenido
+              ? 'bg-primary border-primary text-primary-foreground'
+              : 'bg-background border-border'
+          }`}
+        >
+          {filtros.buscarEnContenido && <Check size={12} strokeWidth={3} />}
+        </span>
+        <span>Buscar también en ingredientes y elaboración</span>
+      </label>
 
       {/* BARRA DE CONTROL SUPERIOR FIJA DEBAJO DEL HEADER */}
       <div className="sticky top-16 md:top-20 z-30 w-full bg-background/95 backdrop-blur-md flex items-center justify-between gap-4 py-3.5 mb-6 border-b border-border/40 transition-colors">

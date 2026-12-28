@@ -30,6 +30,7 @@ export const OPCIONES_ORDEN = [
 
 export interface EstadoFiltros {
   textoBusqueda: string;
+  buscarEnContenido: boolean;
   categoriasActivas: string[];
   dificultadesActivas: string[];
   aniosActivos: string[];
@@ -41,6 +42,7 @@ export interface EstadoFiltros {
 
 const FILTROS_INICIALES: EstadoFiltros = {
   textoBusqueda: '',
+  buscarEnContenido: false,
   categoriasActivas: [],
   dificultadesActivas: [],
   aniosActivos: [],
@@ -63,6 +65,29 @@ const normalizarTexto = (texto?: string) => {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
+};
+
+// Coincidencia normal O ignorando espacios (ej. "cakepops" <-> "cake pops")
+const coincideBusqueda = (texto: string | undefined, consulta: string) => {
+  if (!consulta) return true;
+  if (!texto) return false;
+
+  const t = normalizarTexto(texto);
+  const c = normalizarTexto(consulta).trim();
+  if (!c) return true;
+
+  return t.includes(c) || t.replace(/\s+/g, '').includes(c.replace(/\s+/g, ''));
+};
+
+// Extrae texto plano de los bloques rich-text de TinaCMS
+const extraerTextoTina = (nodo: any): string => {
+  if (!nodo) return '';
+  if (typeof nodo === 'string') return nodo;
+  if (typeof nodo.text === 'string') return nodo.text;
+  if (Array.isArray(nodo.children)) {
+    return nodo.children.map(extraerTextoTina).join(' ');
+  }
+  return '';
 };
 
 export function useFiltrosRecetas(recetas: any[]) {
@@ -89,6 +114,7 @@ export function useFiltrosRecetas(recetas: any[]) {
         setFiltros((prev) => ({
           ...prev,
           ...parsed,
+          buscarEnContenido: Boolean(parsed.buscarEnContenido),
           categoriasActivas: Array.isArray(parsed.categoriasActivas) ? parsed.categoriasActivas : [],
           dificultadesActivas: Array.isArray(parsed.dificultadesActivas) ? parsed.dificultadesActivas : [],
           aniosActivos: Array.isArray(parsed.aniosActivos) ? parsed.aniosActivos : [],
@@ -130,6 +156,15 @@ export function useFiltrosRecetas(recetas: any[]) {
     setFiltros((prev) => ({
       ...prev,
       [campo]: valor,
+      paginaActual: 1,
+    }));
+  };
+
+  // Alternar búsqueda en todo el contenido (ingredientes + elaboración)
+  const toggleBuscarEnContenido = () => {
+    setFiltros((prev) => ({
+      ...prev,
+      buscarEnContenido: !prev.buscarEnContenido,
       paginaActual: 1,
     }));
   };
@@ -195,16 +230,24 @@ export function useFiltrosRecetas(recetas: any[]) {
 
   // 4. Filtrado múltiple y ordenación
   const recetasFiltradas = useMemo(() => {
-    const busqueda = normalizarTexto(filtros.textoBusqueda);
+    const consulta = filtros.textoBusqueda.trim();
 
     return recetas
       .filter((receta) => {
-        const coincideBusqueda =
-          busqueda === '' ||
-          normalizarTexto(receta.titulo).includes(busqueda) ||
-          normalizarTexto(receta.categoria).includes(busqueda) ||
-          receta.metodos_preparacion?.some((m: string) => normalizarTexto(m).includes(busqueda)) ||
-          receta.ocasiones?.some((o: string) => normalizarTexto(o).includes(busqueda));
+        const coincideMetadatos =
+          coincideBusqueda(receta.titulo, consulta) ||
+          coincideBusqueda(receta.categoria, consulta) ||
+          receta.metodos_preparacion?.some((m: string) => coincideBusqueda(m, consulta)) ||
+          receta.ocasiones?.some((o: string) => coincideBusqueda(o, consulta));
+
+        const coincideContenido =
+          filtros.buscarEnContenido &&
+          (receta.ingredientes?.some((ing: string) => coincideBusqueda(ing, consulta)) ||
+            coincideBusqueda(extraerTextoTina(receta.pasos), consulta) ||
+            coincideBusqueda(extraerTextoTina(receta.pasos_thermomix), consulta));
+
+        const coincideBusquedaFinal =
+          consulta === '' || coincideMetadatos || coincideContenido;
 
         const coincideCategoria =
           filtros.categoriasActivas.length === 0 ||
@@ -227,7 +270,7 @@ export function useFiltrosRecetas(recetas: any[]) {
           receta.ocasiones?.some((o: string) => filtros.ocasionesActivas.includes(o));
 
         return (
-          coincideBusqueda &&
+          coincideBusquedaFinal &&
           coincideCategoria &&
           coincideDificultad &&
           coincideAnio &&
@@ -263,6 +306,7 @@ export function useFiltrosRecetas(recetas: any[]) {
     filtros,
     toggleFiltroMultiple,
     actualizarFiltroSimple,
+    toggleBuscarEnContenido,
     limpiarFiltros,
     cambiarPagina,
     categorias,
